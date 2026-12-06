@@ -108,6 +108,17 @@ packages/core
 | `just live` | the live suite against Aster, each answer held against its recording |
 | `just cover` | line coverage of everything but the live suite |
 
+## License
+
+Versions 1.0.0 and later are licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+
+at your option. Versions up to 0.0.1-beta were published under BUSL-1.1.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this crate, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
+
 <br>
 
 <p align="center">
