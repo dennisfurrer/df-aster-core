@@ -1,0 +1,21 @@
+name: drift
+
+# The shared utils (decimals, hex, address, keccak) are copied in df-hyperliquid-core, df-lighter-core
+# and df-aster-core. This compares this crate's copies with the other two at main; the daily run
+# catches a change made in another repo.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 drift/check.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

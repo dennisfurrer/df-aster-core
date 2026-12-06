@@ -1,0 +1,43 @@
+--- hyperliquid/dec/wire.rs
++++ this/dec/wire.rs
+@@ -14,40 +14,2 @@
+     pub fn parse(text: &str) -> Result<Dec, BadDec> {
+-        match Dec::parse_short(text.as_bytes()) {
+-            Some(dec) => Ok(dec),
+-            None => Dec::parse_long(text),
+-        }
+-    }
+-    pub(crate) fn parse_short(text: &[u8]) -> Option<Dec> {
+-        let (negative, body) = match text.split_first() {
+-            Some((b'-', rest)) => (true, rest),
+-            _ => (false, text),
+-        };
+-        if body.len() > 19 {
+-            return None;
+-        }
+-        let mut units: u64 = 0;
+-        let mut point: Option<usize> = None;
+-        for (at, &byte) in body.iter().enumerate() {
+-            match byte {
+-                b'0'..=b'9' => units = units * 10 + u64::from(byte - b'0'),
+-                b'.' if point.is_none() => point = Some(at),
+-                _ => return None,
+-            }
+-        }
+-        let digits = body.len() - usize::from(point.is_some());
+-        if digits == 0 {
+-            return None;
+-        }
+-        let mut scale = point.map_or(0, |at| (body.len() - at - 1) as u32);
+-        while scale > 0 && units.is_multiple_of(10) {
+-            units /= 10;
+-            scale -= 1;
+-        }
+-        if units == 0 {
+-            scale = 0;
+-        }
+-        let units = i128::from(units);
+-        Some(Dec { units: if negative { -units } else { units }, scale })
+-    }
+-    pub(crate) fn parse_long(text: &str) -> Result<Dec, BadDec> {
+         let bad = || BadDec::NotANumber(text.to_owned());

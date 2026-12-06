@@ -40,3 +40,12 @@ features:
 
 doc:
     RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
+
+# The copied utils (decimals, hex, address, keccak) against df-hyperliquid-core and the other copy, at
+# main on GitHub. Needs the network; run by CI on every push and once a day.
+drift:
+    python3 drift/check.py
+
+# Store the current differences as the accepted ones, after a difference is made on purpose.
+drift-accept:
+    python3 drift/check.py --update

@@ -1,0 +1,10 @@
+--- hyperliquid/hex.rs
++++ this/hex.rs
+@@ -5,6 +5,3 @@
+     #[error("expected {expected} bytes of hex, found {found}")]
+-    WrongLength {
+-        expected: usize,
+-        found: usize,
+-    },
++    WrongLength { expected: usize, found: usize },
+     #[error("`{0}` is not a hex digit")]

@@ -1,0 +1,9 @@
+--- hyperliquid/dec/mod.rs
++++ this/dec/mod.rs
+@@ -30,6 +30,2 @@
+         Dec { units: whole as i128, scale: 0 }
+-    }
+-    #[cfg(fuzzing)]
+-    pub(crate) const fn parts(self) -> (i128, u32) {
+-        (self.units, self.scale)
+     }

@@ -1,0 +1,17 @@
+--- lighter/address.rs
++++ this/address.rs
+@@ -42,2 +42,14 @@
+     }
++    #[must_use]
++    pub fn to_checksum(self) -> String {
++        let lower = crate::utils::hex::encode(&self.0);
++        let hash = crate::utils::sign::keccak256(lower.as_bytes());
++        let mut out = String::with_capacity(42);
++        out.push_str("0x");
++        for (at, digit) in lower.chars().enumerate() {
++            let nibble = (hash[at / 2] >> if at % 2 == 0 { 4 } else { 0 }) & 0x0f;
++            out.push(if nibble >= 8 { digit.to_ascii_uppercase() } else { digit });
++        }
++        out
++    }
+ }
