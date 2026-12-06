@@ -27,10 +27,11 @@ impl Dec {
     pub const ZERO: Dec = Dec { units: 0, scale: 0 };
     pub const ONE: Dec = Dec { units: 1, scale: 0 };
 
-    /// `units / 10^scale`. A scale past [`MAX_SCALE`] is refused.
+    /// `units / 10^scale`. A scale past [`MAX_SCALE`] is refused, and so is
+    /// `i128::MIN`, which has no positive counterpart.
     #[must_use]
     pub const fn new(units: i128, scale: u32) -> Option<Dec> {
-        if scale > MAX_SCALE {
+        if scale > MAX_SCALE || units == i128::MIN {
             return None;
         }
         Some(Dec { units, scale })
@@ -95,12 +96,12 @@ impl Dec {
 
     #[must_use]
     pub const fn abs(self) -> Dec {
-        Dec { units: self.units.abs(), scale: self.scale }
+        Dec { units: self.units.saturating_abs(), scale: self.scale }
     }
 
     #[must_use]
     pub const fn negate(self) -> Dec {
-        Dec { units: -self.units, scale: self.scale }
+        Dec { units: self.units.saturating_neg(), scale: self.scale }
     }
 
     fn aligned(self, other: Dec) -> Option<(i128, i128, u32)> {
