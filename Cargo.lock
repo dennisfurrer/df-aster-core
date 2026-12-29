@@ -179,7 +179,7 @@ dependencies = [
 
 [[package]]
 name = "df-aster-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "futures-util",
  "getrandom 0.2.17",

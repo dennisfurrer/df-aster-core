@@ -59,3 +59,22 @@ fn a_dec_never_holds_the_one_value_whose_sign_cannot_flip() {
     assert_eq!(lowest.negate().negate(), lowest, "every value that is kept flips both ways");
     assert!(Dec::parse("-170141183460469231731687303715884105728").is_err(), "parse refuses it");
 }
+
+/// Eighteen places on both sides pass an i128 before the product is cut back to eighteen. Expected
+/// products are Python `decimal`'s at 80 digits.
+#[test]
+fn a_product_is_the_nearest_at_eighteen_places_however_long_it_is_on_the_way() {
+    for (a, b, wanted) in [
+        ("18.123456789012345678", "18.123456789012345678", Some("328.459685983197683245")),
+        ("81800.333333333333333333", "2500.123456789012345678", Some("204510932.139826806213908126")),
+        ("-18.123456789012345678", "0.5", Some("-9.061728394506172839")),
+        ("0.000000000000000001", "0.5", Some("0.000000000000000001")),
+        ("170141183460469231731", "1.5", Some("255211775190703847596.5")),
+    ] {
+        assert_eq!(dec(a).checked_mul(dec(b)), wanted.map(dec), "{a} * {b}");
+    }
+    let most = Dec::new(i128::MAX, 0).unwrap();
+    assert_eq!(most.checked_mul(Dec::ONE), Some(most));
+    assert_eq!(most.checked_mul(dec("1.1")), None);
+    assert_eq!(most.checked_div(Dec::ONE, 18, Round::Down), Some(most), "an exact quotient needs no places");
+}

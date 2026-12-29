@@ -23,6 +23,8 @@ fn rounding_goes_the_way_it_is_asked() {
     ] {
         assert_eq!(got, dec(wanted), "{wanted}");
     }
+    let most = Dec::new(i128::MAX, 0).unwrap();
+    assert_eq!(most.round_sig(2, Round::Up), Dec::new(17 * 10i128.pow(37), 0).unwrap(), "up would pass the ceiling");
     for (value, round, units) in
         [("12.5", Round::Down, 12_500_000), ("-0.0000015", Round::Down, -1), ("-0.0000015", Round::Up, -2)]
     {

@@ -26,3 +26,13 @@ fn a_value_is_the_same_at_any_scale_and_a_literal_is_its_units_at_its_scale() {
     assert_eq!(Some(Dec::lit::<4>(5)), Dec::new(5, 4));
     assert_eq!(Dec::new(1, MAX_SCALE + 1), None, "past eighteen places");
 }
+
+/// Aligning two scales near the i128 ceiling overflows; the order still holds.
+#[test]
+fn values_too_far_apart_in_scale_to_align_are_still_ordered() {
+    let (less, more) = (dec("170141183460469231731.687303715884105727"), dec("170141183460469231731.7"));
+    assert_eq!((less.cmp(&more), more.cmp(&less)), (Ordering::Less, Ordering::Greater));
+    assert_eq!(less.negate().cmp(&more.negate()), Ordering::Greater);
+    let (huge, fine) = (Dec::new(i128::MAX, 0).unwrap(), dec("0.000000000000000001"));
+    assert!(huge > fine && huge.negate() < fine && fine > huge.negate());
+}

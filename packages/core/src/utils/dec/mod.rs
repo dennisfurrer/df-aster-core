@@ -137,9 +137,12 @@ impl Ord for Dec {
     fn cmp(&self, other: &Dec) -> Ordering {
         match self.aligned(*other) {
             Some((a, b, _)) => a.cmp(&b),
-            // Only a figure near the i128 ceiling lands here; its sign and
-            // integer part decide it.
-            None => (self.units / ten(self.scale).unwrap_or(1)).cmp(&(other.units / ten(other.scale).unwrap_or(1))),
+            // One of them passes the i128 at the other's places, so it is the larger in size and
+            // its sign alone decides.
+            None => match ten(other.scale.saturating_sub(self.scale)).and_then(|step| self.units.checked_mul(step)) {
+                None => self.units.cmp(&0),
+                Some(_) => 0.cmp(&other.units),
+            },
         }
     }
 }

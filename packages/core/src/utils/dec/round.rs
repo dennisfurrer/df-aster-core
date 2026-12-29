@@ -47,7 +47,8 @@ impl Dec {
     }
 
     /// Kept to at most `figures` significant digits. Digits dropped before the
-    /// point become zeros, so `123456.7` to five figures is `123450`.
+    /// point become zeros, so `123456.7` to five figures is `123450`. Where rounding
+    /// away from zero would pass what a [`Dec`] holds, it rounds toward zero.
     #[must_use]
     pub fn round_sig(self, figures: u32, round: Round) -> Dec {
         let digits = digits(self.units);
@@ -58,8 +59,8 @@ impl Dec {
         let Some(step) = ten(dropped) else {
             return self;
         };
-        let kept = divide(self.units, step, round);
-        match kept.checked_mul(step) {
+        let kept = |round: Round| divide(self.units, step, round).checked_mul(step);
+        match kept(round).or_else(|| kept(Round::Down)) {
             Some(units) => Dec { units, scale: self.scale }.normal(),
             None => self,
         }
